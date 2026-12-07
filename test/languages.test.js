@@ -9,7 +9,7 @@ test('getLanguage knows slash-comment languages', () => {
 });
 
 test('getLanguage knows hash-comment languages and Dockerfiles', () => {
-  for (const path of ['a.py', '.github/ci.yml', 'Dockerfile', 'Dockerfile.dev', 'Dockerfile.prod', 'deploy/api.dockerfile', 'Foo.pm', 'tasks.rake', 'Rakefile', 'Gemfile', 'prod.tfvars']) {
+  for (const path of ['a.py', '.github/ci.yml', 'Dockerfile', 'Dockerfile.dev', 'Dockerfile.prod', 'deploy/api.dockerfile', 'Foo.pm', 'tasks.rake', 'Rakefile', 'Gemfile', 'foo.gemspec', 'config.ru', 'prod.tfvars']) {
     assert.deepEqual(getLanguage(path), { style: 'hash' }, path);
   }
 });

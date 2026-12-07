@@ -1,6 +1,8 @@
 // Every rule slop-check knows. Each rule looks at one added line (or one line of a
 // commit message) and answers yes or no. Weights: high 5, medium 3, low 1.
 
+import { isRubyFile, isPhpFile } from './languages.js';
+
 export const EM_DASH = String.fromCharCode(0x2014);
 
 const HIGH = 5;
@@ -203,7 +205,7 @@ function isEmptyCatch(ctx) {
   if (ctx.file.extension === 'go') {
     return GO_EMPTY_ERR_SAME_LINE.test(code) || (GO_ERR_OPENS_BLOCK.test(code) && nextLine === '}');
   }
-  if (ctx.file.extension === 'rb') {
+  if (isRubyFile(ctx.file.path)) {
     return isEmptyRubyRescue(ctx, code);
   }
   return EMPTY_CATCH_SAME_LINE.test(code) || (CATCH_OPENS_BLOCK.test(code) && nextLine.startsWith('}'));
@@ -323,7 +325,12 @@ export const RULES = [
       if (matchesAny(ctx.text, DEBUG_OUTPUT)) {
         return true;
       }
-      const pattern = DEBUG_BY_EXTENSION[ctx.file.extension];
+      const ruby = isRubyFile(ctx.file.path);
+      const pattern = ruby
+        ? DEBUG_BY_EXTENSION.rb
+        : isPhpFile(ctx.file.path)
+          ? DEBUG_BY_EXTENSION.php
+          : DEBUG_BY_EXTENSION[ctx.file.extension];
       if (!pattern) {
         return false;
       }
@@ -333,7 +340,7 @@ export const RULES = [
       if (ctx.file.extension === 'py') {
         return pattern.test(ctx.text.split('#')[0]);
       }
-      const code = withoutStrings(ctx.text).split(ctx.file.extension === 'rb' ? '#' : '//')[0];
+      const code = withoutStrings(ctx.text).split(ruby ? '#' : '//')[0];
       return pattern.test(code);
     },
   },

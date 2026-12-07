@@ -255,6 +255,13 @@ describe('every line', () => {
       { rule: 'debug-leftover', weight: 3, message: 'Debug output left behind.', file: 'a.js', line: 7 },
     ]);
   });
+  test('Ruby and PHP debug-leftover rules cover all Ruby and PHP file types', () => {
+    for (const path of ['debug.rake', 'Rakefile', 'Gemfile', 'foo.gemspec', 'config.ru']) {
+      assert.deepEqual(ruleIds(path, ['  binding.pry']), ['debug-leftover'], path);
+      assert.deepEqual(ruleIds(path, ['  run # binding.pry']), [], `${path} trailing comment`);
+    }
+    assert.deepEqual(ruleIds('view.phtml', ['<?php var_dump($x); ?>']), ['debug-leftover']);
+  });
 });
 
 describe('speed', () => {

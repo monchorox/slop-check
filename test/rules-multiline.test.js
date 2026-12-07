@@ -160,3 +160,11 @@ describe('restating-comment', () => {
     assert.ok(!ruleIds('a.js', [[1, '// return the result'], [5, 'return result;']]).includes('restating-comment'));
   });
 });
+
+describe('empty-catch across Ruby file types', () => {
+  test('flags empty rescue in .rake, Rakefile, Gemfile, .gemspec and .ru', () => {
+    for (const path of ['tasks.rake', 'Rakefile', 'Gemfile', 'foo.gemspec', 'config.ru']) {
+      assert.ok(ruleIds(path, lines('begin', '  run', 'rescue', 'end')).includes('empty-catch'), path);
+    }
+  });
+});

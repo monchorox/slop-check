@@ -7,7 +7,7 @@ const STYLE_BY_EXTENSION = {
     'php', 'phtml', 'groovy', 'gradle',
   ],
   hash: [
-    'py', 'rb', 'rake', 'sh', 'bash', 'zsh', 'yml', 'yaml', 'toml', 'tf', 'tfvars', 'r',
+    'py', 'rb', 'rake', 'gemspec', 'ru', 'sh', 'bash', 'zsh', 'yml', 'yaml', 'toml', 'tf', 'tfvars', 'r',
     'pl', 'pm', 'ex', 'exs', 'dockerfile',
   ],
   dash: ['sql', 'lua', 'hs'],
@@ -24,9 +24,21 @@ export function getExtension(path) {
   return dot === -1 ? '' : name.slice(dot + 1).toLowerCase();
 }
 
+const RUBY_EXTENSIONS = new Set(['rb', 'rake', 'gemspec', 'ru']);
+const RUBY_NAMES = new Set(['Rakefile', 'Gemfile']);
+const PHP_EXTENSIONS = new Set(['php', 'phtml']);
+
+export function isRubyFile(path) {
+  return RUBY_NAMES.has(baseName(path)) || RUBY_EXTENSIONS.has(getExtension(path));
+}
+
+export function isPhpFile(path) {
+  return PHP_EXTENSIONS.has(getExtension(path));
+}
+
 export function getLanguage(path) {
   const name = baseName(path);
-  if (name === 'Dockerfile' || name.startsWith('Dockerfile.') || name === 'Rakefile' || name === 'Gemfile') {
+  if (name === 'Dockerfile' || name.startsWith('Dockerfile.') || RUBY_NAMES.has(name)) {
     return { style: 'hash' };
   }
   const extension = getExtension(path);
