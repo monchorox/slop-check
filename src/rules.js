@@ -804,8 +804,13 @@ function isGoDocComment(ctx) {
   return firstWord !== '' && new RegExp(`\\b${firstWord}\\b`).test(ctx.next.text);
 }
 
+const SPEC_STEP_COMMENT = /^(?:\d+(?:\.\d+)*[.)]|step\s+\d+\s*[:.)])\s+/i;
+
 function isRestatingComment(ctx) {
   if (!ctx.isCommentLine || ctx.previousIsComment || ctx.next === null || ctx.next.isCommentLine) {
+    return false;
+  }
+  if (SPEC_STEP_COMMENT.test(ctx.comment)) {
     return false;
   }
   // A Python docstring documents the function's API, so a short one such as

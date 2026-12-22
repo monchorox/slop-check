@@ -1002,3 +1002,13 @@ describe('placeholder-test', () => {
     assertClean('placeholder-test', 'test/cart.test.js', "expect(value).toBeTruthy();");
   });
 });
+
+describe('restating-comment spec steps (#251)', () => {
+  test('skips numbered spec-step comments while still flagging plain restatements', () => {
+    assert.deepEqual(ruleIds('lib/fetch.js', ['// 4. Return headers.', 'return headers'], DEFAULT_RULES), []);
+    assert.deepEqual(ruleIds('lib/fetch.js', ['// 4.2. Return headers.', 'return headers'], DEFAULT_RULES), []);
+    assert.deepEqual(ruleIds('lib/fetch.js', ['// 3) Return response.', 'return response'], DEFAULT_RULES), []);
+    assert.deepEqual(ruleIds('lib/fetch.js', ['// Step 3: Return response.', 'return response'], DEFAULT_RULES), []);
+    assert.deepEqual(ruleIds('lib/users.js', ['// get user by id', 'getUserById(id)'], DEFAULT_RULES), ['restating-comment']);
+  });
+});

@@ -447,7 +447,8 @@ to replace the value. In Markdown the message reads "Template blank left in the 
 Low. On by default.
 
 Catches a short comment (2 to 6 words) whose words almost all appear in the line
-right below it.
+right below it. Numbered spec-step comments such as `// 4. Return headers.`,
+`// 4.2. Set value.`, `// 3) Return ok.`, or `// Step 3: Validate.` are skipped.
 
 Why: it repeats the code. A comment should say why, or not be there.
 
