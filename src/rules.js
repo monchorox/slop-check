@@ -116,19 +116,21 @@ const PLACEHOLDER_STUB_BY_EXTENSION = {
   cs: /\bthrow\s+new\s+(?:(?:global::)?System\.)?NotImplementedException\s*\(/,
 };
 
+const DEBUG_PRINT_TEXT = String.raw`[$@]*(["'` + '`' + String.raw`])\s*(?:>>>|(?:debug|here)\b(?:\s*[:=]|(?:\\.|[^A-Za-z\\"'` + '`' + String.raw`])*\1)|(?:testing|test)\b(?:\s*\d+)?[!.]*(?:\\n)?\1)`;
+
 const DEBUG_OUTPUT = [
   /^\s*debugger\s*;?\s*$/,
   /\bbreakpoint\(\)/,
   /\bpdb\.set_trace\(\)/,
   /\bconsole\.debug\(/,
   /\bconsole\.log\(\s*(['"`])[A-Za-z]\w*:\s*\1\s*,/,
-  /\bconsole\.log\(\s*(['"`])[^'"`]*(?:\bdebug\b|\bhere\b|\btesting\b|\btest\b|>>>)/i,
+  new RegExp(String.raw`\bconsole\.log\(\s*${DEBUG_PRINT_TEXT}`, 'i'),
 ];
 
 const DEBUG_BY_EXTENSION = {
   // Python debug prints live inside string literals: the f-string `=` form
-  // (`f"{x=}"`) and words such as `here` or `debug` in the printed text.
-  py: /\bprint\s*\(\s*(?:f["'][^"']*\{[A-Za-z_][\w.]*(![rs])?\s*=\s*(?::[^}]*)?\}|f?(["'])[^"']*(?:\bdebug\b|\bhere\b|\btesting\b|\btest\b|>>>))/i,
+  // (`f"{x=}"`) and strict debug text matching shared with other languages (#252).
+  py: new RegExp(String.raw`\bprint\s*\(\s*(?:f["'][^"']*\{[A-Za-z_][\w.]*(?:![rs])?\s*=\s*(?::[^}]*)?\}|f?${DEBUG_PRINT_TEXT})`, 'i'),
   rs: /\bdbg!\s*[(\[{]/,
   rb: /(?:^|[;\s])(?:binding\.(?:pry|irb)|byebug)(?=\s*(?:$|;|#|if\b|unless\b))/,
   php: /(?<!\bfunction\s+)(?<![\w$>:])\b(?:var_dump|dd|dump)\s*\(/i,
@@ -153,7 +155,6 @@ const DEBUG_PRINT_CALLS = {
   rs: String.raw`e?print(?:ln)?!`,
   php: String.raw`(?:echo|print|printf|error_log)`,
 };
-const DEBUG_PRINT_TEXT = String.raw`[$@]*(["'` + '`' + String.raw`])\s*(?:>>>|(?:debug|here)\b(?:\s*[:=]|(?:\\.|[^A-Za-z\\"'` + '`' + String.raw`])*\1)|(?:testing|test)\b(?:\s*\d+)?[!.]*(?:\\n)?\1)`;
 const DEBUG_PRINT_BY_EXTENSION = Object.fromEntries(
   Object.entries(DEBUG_PRINT_CALLS).map(([extension, calls]) => [
     extension,

@@ -289,6 +289,12 @@ describe('debug-leftover', () => {
     assertClean('debug-leftover', 'a.js', 'System.out.println("here");');
   });
   test('leaves real output and tests alone', () => {
+    assertClean('debug-leftover', 'a.js', "console.log('Run npm test to check the install')");
+    assertClean('debug-leftover', 'a.py', 'print("Test targets:")');
+    assertFlags('debug-leftover', 'a.js', "console.log('here')");
+    assertFlags('debug-leftover', 'a.js', "console.log('debug:', x)");
+    assertFlags('debug-leftover', 'a.py', 'print("here")');
+    assertFlags('debug-leftover', 'a.py', 'print("debug:", user)');
     assertClean('debug-leftover', 'a.js', 'console.log(output)');
     assertClean('debug-leftover', 'a.js', "console.log('Saved 3 files')");
     assertClean('debug-leftover', 'a.py', 'print(result)');
