@@ -345,6 +345,15 @@ test('JSON Schema stays in sync with KNOWN_KEYS, ALLOWED_KEYS and RULES (#280)',
   assert.ok(pkg.files.includes('schema'));
 });
 
+test('matchGlob handles nested folder paths with or without trailing slash (#249)', () => {
+  assert.equal(matchGlob('src/legacy', 'src/legacy/old.js'), true);
+  assert.equal(matchGlob('src/*', 'src/legacy/old.js'), true);
+  assert.equal(matchGlob('tests/', 'packages/a/tests/t.js'), true);
+  assert.equal(matchGlob('tests/', 'tests/t.js'), true);
+  assert.equal(matchGlob('src/legacy', 'src/app.js'), false);
+  assert.equal(matchGlob('src/legacy/', 'packages/a/tests/t.js'), false);
+});
+
 test('the README and the schema name one schema URL, for this version or the next', () => {
   const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
   const { $id } = JSON.parse(read('../schema/slopcheckrc.schema.json'));
